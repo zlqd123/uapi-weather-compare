@@ -187,6 +187,8 @@ function sourceLabel(source) {
     script: "脚本预留 Key 行",
     config: "配置文件",
     web: "网页本次设置",
+    "browser-local": "浏览器 localStorage",
+    "browser-session": "浏览器 sessionStorage",
     none: "未配置"
   };
   return labels[source] || source || "未知";
@@ -208,7 +210,10 @@ function renderStatus(status) {
   const pill = byId("key-status");
   pill.textContent = configured ? "已配置" : "未配置";
   pill.className = "pill " + (configured ? "ok" : "warn");
-  byId("server-status").textContent = configured ? "本机服务 · Key 就绪" : "本机服务 · 等待配置";
+  const scope = window.UAPI_STATIC_MODE ? "浏览器缓存" : "本机服务";
+  byId("server-status").textContent = configured
+    ? scope + " · Key 就绪"
+    : scope + " · 等待配置";
   const message = byId("key-message");
   if (configured) {
     message.textContent =
@@ -347,11 +352,16 @@ function saveKey(event) {
     .then(function (payload) {
       input.value = "";
       renderStatus(payload.status);
+      const remember = byId("save-key").checked;
       setMessage(
         message,
-        byId("save-key").checked
-          ? "Key 已保存到本机配置文件。"
-          : "Key 已设置，仅在本次服务运行期间有效。",
+        window.UAPI_STATIC_MODE
+          ? remember
+            ? "Key 已保存到此浏览器的 localStorage。"
+            : "Key 已保存到当前标签页的 sessionStorage。"
+          : remember
+            ? "Key 已保存到本机配置文件。"
+            : "Key 已设置，仅在本次服务运行期间有效。",
         "ok"
       );
     })

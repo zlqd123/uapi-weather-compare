@@ -764,11 +764,17 @@ class WebTests(unittest.TestCase):
             status_code, html = http_text(base + "/")
             self.assertEqual(status_code, 200)
             self.assertIn("多城天气", html)
-            self.assertIn("/app.js", html)
+            self.assertIn('href="styles.css"', html)
+            self.assertIn('src="static-api.js"', html)
+            self.assertIn('src="app.js"', html)
 
             status_code, script = http_text(base + "/app.js")
             self.assertEqual(status_code, 200)
             self.assertIn("queryWeather", script)
+
+            status_code, adapter = http_text(base + "/static-api.js")
+            self.assertEqual(status_code, 200)
+            self.assertIn("UAPI_STATIC_MODE", adapter)
 
     def test_config_endpoint_validates_and_saves(self) -> None:
         app = self._app(api_key="")

@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>UAPI 多城天气对比</title>
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="page">
@@ -24,7 +24,7 @@
           <h2 id="key-title">1. API Key</h2>
           <span id="key-status" class="pill">检查中</span>
         </div>
-        <p class="muted">密钥只提交给本机运行的服务；页面不会回读已保存的密钥。</p>
+        <p id="key-privacy" class="muted">密钥只提交给本机运行的服务；页面不会回读已保存的密钥。</p>
         <form id="key-form" class="key-form">
           <label class="field">
             <span>API Key</span>
@@ -32,11 +32,14 @@
           </label>
           <label class="check">
             <input id="save-key" type="checkbox">
-            保存到本机配置文件（下次启动继续使用）
+            <span id="save-key-text">保存到本机配置文件（下次启动继续使用）</span>
           </label>
           <button type="submit" class="button">保存 Key</button>
         </form>
         <p id="key-message" class="message" role="status"></p>
+        <div id="static-cache-actions" class="actions" hidden>
+          <button id="clear-cache-button" class="button small" type="button">清除此浏览器中的 Key 与查询缓存</button>
+        </div>
       </section>
 
       <section class="card query-card" aria-labelledby="query-title">
@@ -120,10 +123,11 @@
       </section>
     </main>
 
-    <footer>
+    <footer id="footer-note">
       接口：<code>GET https://uapis.cn/api/v1/misc/weather</code> · 服务默认仅监听本机地址
     </footer>
   </div>
-  <script src="/app.js"></script>
+  <script src="static-api.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

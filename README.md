@@ -1,3 +1,5 @@
+**在线体验（GitHub Pages）：<https://zlqd123.github.io/uapi-weather-compare/>**
+
 # UAPI 多城市天气小工具
 
 > 技术选择：Python 3.10+（仅标准库）。假设：当前工作区没有单一项目上下文，所以交付为可独立运行的 Web + CLI 小工具；API 密钥可由网页、环境变量、脚本预留行或配置文件提供。
@@ -14,9 +16,10 @@
 | 文件 | 用途 |
 | --- | --- |
 | [uapi_weather.py](uapi_weather.py) | HTTP 客户端、城市缓存、Web 服务、CLI 入口 |
-| [web/index.html](web/index.html) | Web UI 页面结构 |
-| [web/styles.css](web/styles.css) | Web UI 样式（含深色模式与响应式布局） |
-| [web/app.js](web/app.js) | 网页交互、表格渲染与 SVG 温度混合图 |
+| [docs/index.html](docs/index.html) | Web UI 页面结构（同时用于本地服务和 GitHub Pages） |
+| [docs/styles.css](docs/styles.css) | Web UI 样式（含深色模式与响应式布局） |
+| [docs/app.js](docs/app.js) | 网页交互、表格渲染与 SVG 温度混合图 |
+| [docs/static-api.js](docs/static-api.js) | GitHub Pages 静态模式的浏览器端 API、Key 与查询缓存适配 |
 | [tests/test_uapi_weather.py](tests/test_uapi_weather.py) | 本地 mock HTTP 服务的单元/集成测试 |
 | [config.example.json](config.example.json) | 配置文件示例 |
 | [LICENSE](LICENSE) | AGPL-3.0-or-later 许可证全文 |
@@ -34,7 +37,7 @@ python uapi_weather.py
 - 不勾选保存：Key 只存在当前服务进程内，重启后失效。
 - 勾选「保存到本机配置文件」：写入 <code>~/.uapi-weather/config.json</code>（Windows 为 <code>C:\Users\&lt;你&gt;\.uapi-weather\config.json</code>）。
 
-页面不会回读或显示已保存的密钥，只会显示「已配置」和来源。
+页面不会回读或显示已保存的密钥，只会显示「已配置」和来源。GitHub Pages 静态版中，Key 仅存于访问者浏览器（<code>sessionStorage</code>，或勾选记住后的 <code>localStorage</code>）。
 
 ### 方式二：环境变量 / 脚本预留行 / 配置文件
 
@@ -123,6 +126,21 @@ Web 服务提供以下本地接口：
 | <code>POST /api/weather</code> | 提交城市、选项并查询；同时写入查询历史 |
 
 默认绑定 <code>127.0.0.1</code>，不会对局域网开放。若改成 <code>--host 0.0.0.0</code>，页面和 Key 配置也会暴露给能访问该端口的人，应自行加网络层访问控制。
+
+## GitHub Pages 静态版
+
+在线地址：<https://zlqd123.github.io/uapi-weather-compare/>
+
+<code>docs/</code> 同时是 GitHub Pages 的发布目录（<code>main</code> 分支的 <code>/docs</code>，含 <code>.nojekyll</code>）。打开 Pages 时没有后端服务，<code>static-api.js</code> 会在浏览器内模拟本地 Web API：
+
+- **Key**：每个访问者自行填写。默认放 <code>sessionStorage</code>（仅当前标签页）；勾选「记住 Key」后放 <code>localStorage</code>。
+- **查询历史**：最多 3 条，放 <code>localStorage</code>。
+- **城市 adcode 缓存**：放 <code>localStorage</code>。
+- 所有内容只存在访问者自己的浏览器里，遵循浏览器的同源存储、过期/清理、隐私模式与容量限制；清除站点数据后即丢失。页面提供「清除此浏览器中的 Key 与查询缓存」按钮。
+- 浏览器把 Key 放在 <code>Authorization: Bearer ...</code> 请求头中，直接请求 <code>https://uapis.cn/api/v1/misc/weather</code>，不经过 GitHub Pages 服务器。
+- 页面需要能完成跨域请求。UAPI 对 GitHub Pages 来源返回了 CORS 头；若网络、代理、扩展或隐私设置阻止跨域请求，页面会显示对应错误。
+
+本地运行 <code>python uapi_weather.py</code> 时仍由 Python 服务处理 Key 与历史；两种模式共用 <code>docs/</code> 下的页面、样式和交互代码。
 
 ## CLI 交互式流程
 
@@ -213,7 +231,8 @@ Web 端每次完成查询后，会把本次查询写入 <code>history.json</code
 - 只保留最近 3 条；相同城市、天数、选项的重复查询会更新旧记录而不是重复占位。
 - 每条包含查询城市、选项、天数、每个城市的完整结果和汇总文本。
 - 不包含 API Key。
-- 默认位置是 <code>~/.uapi-weather/history.json</code>；使用 <code>--cache-file</code> 时，历史文件放在同一个目录。
+- 本地服务默认位置是 <code>~/.uapi-weather/history.json</code>；使用 <code>--cache-file</code> 时，历史文件放在同一个目录。
+- GitHub Pages 静态版不写服务器文件：历史保存在访问者浏览器的 <code>localStorage</code>，仍最多 3 条。
 - 页面上的「用这些城市重新查询」会恢复城市和选项并发起新请求；「查看缓存结果」只读取缓存，不发起网络请求。
 
 ## 错误与边界处理
