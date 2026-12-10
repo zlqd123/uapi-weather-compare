@@ -1,0 +1,129 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UAPI 多城天气对比</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">UAPI · 查询天气</p>
+        <h1>多城天气对比</h1>
+        <p class="subtitle">在网页配置密钥，模糊输入城市，查看当前天气、多日表格和温度混合图。</p>
+      </div>
+      <div id="server-status" class="status-badge">连接中…</div>
+    </header>
+
+    <main class="layout">
+      <section class="card key-card" aria-labelledby="key-title">
+        <div class="card-head">
+          <h2 id="key-title">1. API Key</h2>
+          <span id="key-status" class="pill">检查中</span>
+        </div>
+        <p class="muted">密钥只提交给本机运行的服务；页面不会回读已保存的密钥。</p>
+        <form id="key-form" class="key-form">
+          <label class="field">
+            <span>API Key</span>
+            <input id="key-input" type="password" placeholder="uapi-..." autocomplete="off" spellcheck="false">
+          </label>
+          <label class="check">
+            <input id="save-key" type="checkbox">
+            保存到本机配置文件（下次启动继续使用）
+          </label>
+          <button type="submit" class="button">保存 Key</button>
+        </form>
+        <p id="key-message" class="message" role="status"></p>
+      </section>
+
+      <section class="card query-card" aria-labelledby="query-title">
+        <div class="card-head">
+          <h2 id="query-title">2. 选择城市</h2>
+          <span class="muted">最多 10 个</span>
+        </div>
+        <form id="city-form" class="city-form" autocomplete="off">
+          <label class="field grow">
+            <span>城市名 / adcode</span>
+            <input id="city-input" placeholder="北京、Tokyo、110000…" autocomplete="off">
+          </label>
+          <button type="submit" class="button">添加城市</button>
+        </form>
+        <div id="city-suggestions" class="suggestions" hidden></div>
+        <div id="city-chips" class="chips"></div>
+
+        <div class="options">
+          <label class="check"><input id="opt-forecast" type="checkbox" checked> 7 日预报</label>
+          <label class="check"><input id="opt-extended" type="checkbox"> 扩展字段</label>
+          <label class="check"><input id="opt-hourly" type="checkbox"> 逐小时</label>
+          <label class="check"><input id="opt-minutely" type="checkbox"> 分钟降水</label>
+          <label class="check"><input id="opt-indices" type="checkbox"> 生活指数</label>
+          <label class="field compact">
+            <span>语言</span>
+            <select id="opt-lang">
+              <option value="zh">中文</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label class="field compact">
+            <span>展示天数</span>
+            <select id="opt-days">
+              <option value="7">7 天</option>
+              <option value="5">5 天</option>
+              <option value="3">3 天</option>
+              <option value="1">1 天</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="query-button" class="button primary" type="button">查询并对比</button>
+          <span id="query-message" class="message" role="status"></span>
+        </div>
+      </section>
+
+      <section class="card history-card" aria-labelledby="history-title">
+        <div class="card-head">
+          <h2 id="history-title">最近查询</h2>
+          <span class="muted">最多 3 条 · 本地缓存</span>
+        </div>
+        <div id="history-list" class="history-list">
+          <p class="empty">暂无缓存查询。</p>
+        </div>
+      </section>
+
+      <section id="results" class="results" hidden aria-live="polite">
+        <div id="summary-cards" class="summary-grid"></div>
+
+        <div class="card">
+          <div class="card-head"><h2>当前天气对比</h2></div>
+          <div id="current-table" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>多城温度混合图</h2>
+            <span class="muted">实线 = 最高温，虚线 = 最低温</span>
+          </div>
+          <div id="chart" class="chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>多日对比</h2></div>
+          <div id="forecast-table" class="table-wrap"></div>
+        </div>
+
+        <div id="detail-cards" class="detail-grid"></div>
+        <div id="error-list" class="error-list"></div>
+      </section>
+    </main>
+
+    <footer>
+      接口：<code>GET https://uapis.cn/api/v1/misc/weather</code> · 服务默认仅监听本机地址
+    </footer>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

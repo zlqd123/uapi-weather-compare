@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+config.json
+history.json
+cities.json
+.uapi-weather/
